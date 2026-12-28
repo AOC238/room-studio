@@ -4,5 +4,6 @@
  "demoEmail": "aoceall@tcd.ie",
  "setup": 1500,
  "monthly": 150,
- "film": ""
+ "film": "",
+ "demoEndpoint": ""
 }

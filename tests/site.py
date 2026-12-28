@@ -1,0 +1,47 @@
+"""Browser checks for the sales page. Nothing is sent: the demo address is a stand-in and mail links are only read."""
+import re,sys,json,urllib.parse
+from playwright.sync_api import sync_playwright
+B='http://localhost:8202/';A=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];n=bad=0
+def ok(c,t):
+    global n,bad;n+=1;bad+=not c;print('ok  ' if c else 'FAIL',t,flush=True)
+with sync_playwright() as p:
+    b=p.chromium.launch(args=A)
+    # sizes, files, links, headings
+    for w,h in((360,740),(390,844),(768,1024),(1440,900)):
+        c=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',is_mobile=w<800,has_touch=w<800);g=c.new_page();g.set_default_timeout(60000);miss=[];errs=[];g.on('response',lambda r:miss.append(r.url) if r.status>=400 else 0);g.on('pageerror',lambda e:errs.append(str(e)))
+        for u in('','design/','credits/','privacy/','404.html'):
+            g.goto(B+u);g.wait_for_timeout(300)
+            if u=='':
+                for y in range(0,g.evaluate('document.body.scrollHeight'),h): g.evaluate(f'scrollTo(0,{y})');g.wait_for_timeout(60)
+            over=g.evaluate("""()=>{const W=innerWidth,r=[];for(const e of document.querySelectorAll('main *,header *,footer *')){const b=e.getBoundingClientRect();if(b.width&&b.right>W+1&&!e.closest('#tabs,#views,#rooms,.t,.hp,#stage,#pic')&&getComputedStyle(e).position!='fixed')r.push(e.tagName+'.'+e.className+'#'+e.id)}return [document.documentElement.scrollWidth<=W,r.slice(0,4)]}""");ok(over[0] and not over[1],f'{w}px /{u} fits the screen {over[1]}')
+        ok(not miss and not errs,f'{w}px no missing files or errors {miss[:2]} {errs[:2]}');c.close()
+    c=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,permissions=['clipboard-read','clipboard-write']);g=c.new_page();g.set_default_timeout(60000);g.goto(B)
+    ok(g.locator('h1').count()==1,'one main heading');ok(g.get_attribute('link[rel=canonical]','href').startswith('https://') and 50<len(g.get_attribute('meta[name=description]','content'))<170,'description and address');ok(g.evaluate("[...document.images].every(i=>i.hasAttribute('alt'))"),'every picture has a description');ok(not g.locator('meta[name=robots][content*=noindex]').count(),'open to Google')
+    order=g.evaluate("[...document.querySelectorAll('main>section')].map(s=>s.id)");ok(order==['top','yours','system','features','try','enquiry','example','how','packages','questions','book'],'sections in order '+str(order))
+    ids=g.evaluate("[...document.querySelectorAll('a[href^=\"#\"]')].filter(a=>a.getAttribute('href').length>1&&!document.getElementById(a.getAttribute('href').slice(1))).length");ok(ids==0,'every jump link lands');cta=g.evaluate("[...document.querySelectorAll('a')].filter(a=>/book a free demo/i.test(a.textContent)).map(a=>a.getAttribute('href'))");ok(cta and all(x=='#book' for x in cta),f'{len(cta)} demo buttons all go to the form')
+    links=g.evaluate("[...document.querySelectorAll('a[href]')].map(a=>a.href).filter(h=>!/^mailto/.test(h))");ok(all(l.startswith(B) for l in links) and 'bluemountain' not in ' '.join(links).lower(),'no outside links, none to Blue Mountain')
+    # first move on a phone: change the roof
+    y=g.evaluate("document.getElementById('roofs').getBoundingClientRect().top");ok(y<844,f'roof choices show on the first phone screen ({int(y)}px)');g.click('#h-roof-slate');g.wait_for_function('window.RSH.E');g.wait_for_timeout(1500);ok('61,200' in g.inner_text('#hsum'),'roof changes the total');ok('Natural slate' in g.inner_text('#mail') and '61,200' in g.inner_text('#mail'),'example enquiry follows');ok(g.get_attribute('#mail figure img','src').startswith('data:'),'enquiry has fresh pictures')
+    a=g.evaluate("getComputedStyle(document.getElementById('gl')).touchAction");ok(a=='pan-y','the page scrolls when you swipe over the building')
+    # make it yours
+    g.fill('#mk-n','Harbour Sample Homes');g.click('[data-c="#1f6f54"]');g.wait_for_timeout(500);ok(g.locator('[data-brand]').first.inner_text()=='Harbour Sample Homes' and 'Harbour Sample Homes' in g.inner_text('#mail'),'name appears in the designer and the enquiry');ok(g.locator('.nav .rs').inner_text()=='Room Studio','Room Studio stays as the provider');ok(g.locator('.dh [data-pre]').is_visible(),'marked Concept preview')
+    g.click('#mk-k');g.wait_for_timeout(300);link=g.evaluate('navigator.clipboard.readText()');print('    ',link,len(link));ok(link.startswith(B+'design/#v=1&n=Harbour'),'copies a demo link')
+    g.click('#mk-z');ok(g.locator('[data-brand]').first.inner_text()=='Your Company','clear puts it back');g.reload();ok(g.locator('[data-brand]').first.inner_text()=='Your Company','a normal visit is plain Room Studio')
+    for q,want in((link,('Harbour Sample Homes','home')),(B+'design/#v=1&n=Oakfield%20Sample%20Rooms&c=8a3324&b=room',('Oakfield Sample Rooms','room'))):
+        c2=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);h=c2.new_page();h.goto(q);h.wait_for_function('window.RS&&RS.E.isReady()',timeout=60000);ok(h.inner_text('.wm')==want[0] and h.evaluate('RS.S.b')==want[1] and h.locator('.strip [data-pre]').is_visible() and h.locator('.strip .rs').inner_text()=='Room Studio','clean browser opens '+want[0]);ok(h.evaluate("Object.keys(localStorage).length")==0,'  nothing left on the visitor’s device');h.screenshot(path=f'/tmp/new/link-{want[1]}.png');c2.close()
+    # the form, first as an email draft
+    g.goto(B+'?b=homes#book');g.click('#bk-b');ok('Please add your name' in g.inner_text('#bk-e') and g.evaluate("document.activeElement.name")=='name','empty form explains what is missing');g.fill('[name=name]','Test Person');g.fill('[name=company]','Test & Sons');g.fill('[name=email]','nope');g.click('#bk-b');ok('email address' in g.inner_text('#bk-e'),'bad email refused');g.fill('[name=email]','test@example.com');g.click('#packages [data-pk="Designer only"]');ok(g.input_value('[name=pack]')=='Designer only','package carried to the form')
+    ok(g.inner_text('#bk-b')=='Open email draft','button says what it does');g.evaluate("document.addEventListener('click',()=>{},true)");g.click('#bk-b');g.wait_for_timeout(300);m=g.get_attribute('#bk-a','href');q=urllib.parse.urlsplit(m);d=urllib.parse.parse_qs(q.query);ok(q.path=='aoceall@tcd.ie' and d['subject'][0]=='Free demo: Test & Sons' and all(t in d['body'][0] for t in('Test Person','Designer only','Modular home designer')),'draft goes to the right address with the details');ok('not sent until' in g.inner_text('#bk-d') and 'has been sent' not in g.inner_text('#bk-d'),'never claims it was sent')
+    # then with a stand-in address: success, failure, double taps
+    for mode in('good','bad','down'):
+        c3=b.new_context(viewport={'width':1200,'height':800});h=c3.new_page();got=[]
+        h.route('**/dist/home.js*',lambda r:(lambda x:r.fulfill(response=x,body=re.sub(r'demoEndpoint:""','demoEndpoint:"https://demo.invalid/x"',x.text())))(r.fetch()))
+        def hit(r): got.append(r.request.post_data); r.abort() if mode=='down' else r.fulfill(status=200,headers={'access-control-allow-origin':'*'},body=json.dumps({'ok':mode=='good'}))
+        h.route('https://demo.invalid/**',hit);h.goto(B+'#book');h.fill('[name=name]','Test Person');h.fill('[name=company]','Test Ltd');h.fill('[name=email]','test@example.com');ok(h.inner_text('#bk-b')=='Book a free demo',f'{mode}: button books') ;h.evaluate("const b=document.getElementById('bk-b');b.click();b.click();b.click()");h.wait_for_selector('#bk-d:not([hidden])');t=h.inner_text('#bk-d');ok(len(got)==1,f'{mode}: three taps send once');ok(('has been sent' in t)==(mode=='good') and ('could not send' in t)==(mode!='good'),f'{mode}: honest message');c3.close()
+    # clips load only when close, and stop for people who prefer less motion
+    c4=b.new_context(viewport={'width':1200,'height':800});h=c4.new_page();vids=[];h.on('request',lambda r:vids.append(r.url) if '.mp4' in r.url else 0);h.goto(B);h.wait_for_timeout(1500);ok(not vids,'no clips fetched at the start');h.locator('#clips video').first.scroll_into_view_if_needed();h.wait_for_timeout(4000);ok(len(vids)>0,'clips fetched when reached');c4.close()
+    c5=b.new_context(viewport={'width':1200,'height':800},reduced_motion='reduce');h=c5.new_page();h.goto(B);h.locator('#clips').scroll_into_view_if_needed();h.wait_for_timeout(800);ok(h.evaluate("[...document.querySelectorAll('video')].every(v=>v.paused)"),'nothing plays for reduced motion');c5.close()
+    # no 3D
+    b2=p.chromium.launch(args=['--disable-gpu','--disable-3d-apis']);h=b2.new_page(viewport={'width':1200,'height':800});e=[];h.on('pageerror',lambda x:e.append(str(x)));h.goto(B);h.click('#h-roof-slate');ok('61,200' in h.inner_text('#hsum') and not e,'choices work without 3D');h.goto(B+'design/');h.wait_for_timeout(500);ok(h.locator('#no3d').is_visible(),'designer explains when 3D is missing');h.click('#t-open');h.click('#w-1');h.click('#add-win');h.wait_for_timeout(200);h.click('#enq');h.wait_for_selector('#d-enq[open]');ok('60,450' in h.inner_text('#en-m') and not e,'price and enquiry still work '+str(e[:1]));b2.close()
+    g=b.new_page();g.goto(B+'design/#v=1&d=broken&n=%3Cscript%3Ealert(1)%3C/script%3E');g.wait_for_function('window.RS');g.wait_for_timeout(900);ok(g.evaluate('RS.total()')==60000 and 'standard design' in g.inner_text('#msg') and '<' not in g.inner_text('.wm'),'a broken link opens a usable default')
+print(f'{n-bad} of {n} checks passed');sys.exit(bad>0)
