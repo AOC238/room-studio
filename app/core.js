@@ -47,7 +47,7 @@ export const PRICES = {
 
 /* ---------- the buildings ---------- */
 export const TYPES = {
- home: { n: 'Two bedroom home', s: 'Pitched roof, two bedrooms', k: 'home', w: [11, 13], d: [4.6, 5.4], form: 'gx', roofs: ['sheet', 'seam', 'slate', 'tile'], ridge: 32 },
+ home: { n: 'Two bedroom home', s: 'Pitched roof, two bedrooms', k: 'home', w: [11, 12.8], d: [4.6, 5.4], form: 'gx', roofs: ['sheet', 'seam', 'slate', 'tile'], ridge: 32 },
  corner: { n: 'Corner home', s: 'L-shaped, flat roof', k: 'home', w: [9, 11], d: [5.9, 7], form: 'flat', roofs: ['membrane', 'sedum'] },
  room: { n: 'Garden room', s: 'Covered front, one open room', k: 'room', w: [5.2, 7.6], d: [3.6, 4.8], form: 'flat', roofs: ['membrane', 'sedum'], canopy: 1.05 },
  sauna: { n: 'Sauna cabin', s: 'Hot room and changing room', k: 'room', w: [4.2, 5.4], d: [2.5, 3.2], form: 'mono', roofs: ['sheet', 'seam', 'sedum'], ridge: 11 },
@@ -100,7 +100,7 @@ export function layout(S) {
 /* what each building starts with. Openings: [kind, wall, centre along the wall, step]. Things: [kind, x, z, quarter turns] */
 function start(b, w, d) {
  const S = { b, w, d }, L = layout(S), X = x => x * w / TYPES[b].w[0], Z = z => z * d / TYPES[b].d[0], i = d - TH;
- if (b == 'home') return [[['win', 0, X(1.55), 'none'], ['slide', 0, X(4.95), 'two'], ['front', 0, (L.a + L.b) / 2, 'one'], ['win', 0, X(9.65), 'none'], ['winh', 1, L.a0 + 1.06, 'none'], ['wins', 1, L.a + .41, 'none'], ['wint', 2, d / 2, 'none'], ['wint', 3, d / 2, 'none']],
+ if (b == 'home') return [[['win', 0, X(1.55), 'none'], ['slide', 0, X(4.95), 'two'], ['front', 0, (L.a + L.b) / 2, 'one'], ['win', 0, X(9.65), 'none'], ['winh', 1, L.a0 + 1.06, 'none'], ['wins', 1, L.a + .42, 'none'], ['wint', 2, d / 2, 'none'], ['wint', 3, d / 2, 'none']],
   [['bed2', (L.b + w - TH + .05) / 2, TH + 1.03, 0], ['bed1', TH + .5, TH + 1.02, 0], ['ward', L.a0 - .36, 1.15, 3], ['dine', L.a0 + 1.1, Z(2.55), 0], ['sofa', L.a - .53, Z(1.5), 3], ['rug', L.a - 1.5, Z(1.95), 1], ['plant', L.a - .42, i - .36, 0]]];
  if (b == 'corner') return [[['french', 0, X(1.35), 'two'], ['wint', 0, L.Lw - .65, 'none'], ['win', 1, X(3.1), 'none'], ['wins', 1, X(4.72), 'none'], ['winh', 2, Z(2.35), 'none'], ['winw', 2, Z(4.7), 'none'], ['front', 4, L.Lw + .64, 'one'], ['win', 4, X(7.6), 'none'], ['wint', 5, d - .75, 'none']],
   [['bed2', (X(5.92) + w - TH + .05) / 2, TH + 1.03, 0], ['desk', X(3.12), TH + .66, 0], ['dine', X(1.2), Z(4.35), 0], ['sofa', X(3), Z(3.39) + .53, 0], ['plant', L.Lw - TH - .36, d - TH - .38, 0], ['ward', w - TH - .31, Z(3.05), 3]]];

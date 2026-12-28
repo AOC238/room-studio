@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aoc238.github.io/room-studio/sitemap.xml
