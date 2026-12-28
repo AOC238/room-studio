@@ -13,7 +13,7 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 { const p = get('rs-prices', null); if (p && typeof p == 'object') for (const k in C.PRICES) if (Number.isFinite(p[k]) && p[k] >= 0 && p[k] < 1e7) { prices[k] = Math.round(p[k]); if (prices[k] != C.PRICES[k]) edited = true; } }
 saved = (Array.isArray(get('rs-saved', [])) ? get('rs-saved', []) : []).slice(0, 12).map(s => ({ d: s.d, t: s.t })).filter(s => C.decode(s.d));
 function load() { const h = C.readHash(location.hash); if (h) { fromLink = true; brand.name = h.name; brand.col = h.col; S = h.S || C.base('home'); if (h.bad) setTimeout(() => say('That link was old or incomplete, so here is a standard design.'), 600); } else { const d = get('rs-now', ''); S = C.decode(d) || C.base('home'); } }
-load(); L = C.layout(S); setTimeout(still);
+load(); L = C.layout(S); setTimeout(() => still());
 const total = (s = S) => C.price(s, prices).total, words = s => C.TYPES[s.b].n;
 let sayT; function say(t, act, fn) { const m = $('msg'); m.textContent = t; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { m.textContent = ''; fn(); }; m.append(b); } clearTimeout(sayT); sayT = setTimeout(() => m.textContent = '', act ? 8000 : 5000); }
 
@@ -22,7 +22,7 @@ const gl = $('gl'), ov = $('ov'), g = ov.getContext('2d'), stage = $('stage'); l
 if (can3D) try { E = makeEngine(gl, { onProgress: f => { $('bar').style.width = f * 100 + '%'; }, onLoad: () => { $('load').hidden = true; if (!$('still').hidden) { $('still').hidden = true; if (view == 'out' && !past.length && !sel && !place) hint('Tap a window or door to change it'); } } }); } catch (e) { console.error(e); }
 if (!E) { stage.classList.add('no3d'); $('load').hidden = true; $('views').hidden = $('acts').hidden = true; $('no3d').hidden = false; }
 const still = () => { const s = IMG + 'b-' + S.b + '.webp'; if ($('still').getAttribute('src') != s) $('still').src = s; };
-function fit() { if (!E) return; const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; let W = w, H = h; if (view == 'photo' && E.photo) { const a = E.photo.width / E.photo.height; W = Math.min(w, h * a); H = W / a; } const p = $('pic').style; p.width = W + 'px'; p.height = H + 'px'; p.left = (w - W) / 2 + 'px'; p.top = (h - H) / 2 + 'px'; E.size(W, H); const k = Math.min(2, devicePixelRatio || 1); ov.width = W * k; ov.height = H * k; E.touch(); }
+function fit() { if (!E) return; const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; let W = w, H = h; if (view == 'photo' && E.photo) { const a = E.photo.width / E.photo.height, k = w / h / a, fill = k < 1.16 && k > .86; W = fill ? Math.max(w, h * a) : Math.min(w, h * a); H = W / a; } const p = $('pic').style; p.width = W + 'px'; p.height = H + 'px'; p.left = (w - W) / 2 + 'px'; p.top = (h - H) / 2 + 'px'; E.size(W, H); const k = Math.min(2, devicePixelRatio || 1); ov.width = W * k; ov.height = H * k; E.touch(); }
 new ResizeObserver(fit).observe(stage);
 
 /* ---------- changing the design ---------- */
