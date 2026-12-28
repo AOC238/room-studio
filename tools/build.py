@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the pages from the templates in this folder. The name, address, email, prices and film are set in site.json only."""
+"""Builds the pages from the templates in this folder. The name, address, email and film are set in site.json only."""
 import json,re,os,hashlib,datetime
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));T=os.path.join(R,'tools');S=json.load(open(R+'/site.json'))
 open(R+'/app/config.js','w').write('/* Made by tools/build.py from site.json. Change site.json instead. */\nexport const SITE = '+json.dumps(S)+';\n')
@@ -15,7 +15,7 @@ h=hashlib.md5()
 for d in('app','lib'):
     for f in sorted(os.listdir(f'{R}/{d}')): h.update(open(f'{R}/{d}/{f}','rb').read())
 v=h.hexdigest()[:8];ic=open(T+'/icons.svg').read().strip()
-V={**{k:str(x) for k,x in S.items()},'setupt':f"€{S['setup']:,}",'monthlyt':f"€{S['monthly']:,}",'v':v,'icons':ic,'year':str(datetime.date.today().year),'close':'<button class="b sq" data-close aria-label="Close">{{i:x}}</button>'}
+V={**{k:str(x) for k,x in S.items()},'v':v,'icons':ic,'year':str(datetime.date.today().year),'close':'<button class="b sq" data-close aria-label="Close">{{i:x}}</button>'}
 def page(src,out):
     if not os.path.exists(f'{T}/{src}'): return
     s=open(f'{T}/{src}').read()

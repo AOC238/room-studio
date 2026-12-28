@@ -2,8 +2,6 @@
  "name": "Room Studio",
  "url": "https://aoc238.github.io/room-studio/",
  "demoEmail": "aoceall@tcd.ie",
- "setup": 1500,
- "monthly": 150,
  "film": "",
  "demoEndpoint": ""
 }
