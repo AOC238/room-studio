@@ -33,7 +33,7 @@ new ResizeObserver(fit).observe(stage);
 /* ---------- changing the design ---------- */
 let hashT; const store = () => { const d = C.encode(S); designs = { ...designs, [S.b]: S }; void d; K.keep({ kind: S.b, designs, name: brand.name, col: brand.col, linked: fromLink, touched: true }); clearTimeout(hashT); hashT = setTimeout(() => { const h = C.makeHash({ name: brand.name, col: brand.col, S }); history.replaceState(null, '', location.pathname + location.search + (fromLink || brand.name || brand.col ? h : '')); }, 250); };
 const mark = () => { past.push(JSON.stringify(S)); if (past.length > 80) past.shift(); next = []; };
-function refresh(keep = true) { L = C.layout(S); if (sel && !(sel.t == 'op' ? S.ops : S.items)[sel.i]) sel = null; if (!L.walls.some(w => w.id == wall)) wall = 0; if (E) { E.hide = E.hideItem = null; E.set(S); } if (!E || !$('still').hidden) still(); panel(keep); store(); }
+function refresh(keep = true) { L = C.layout(S); if (sel && !(sel.t == 'op' ? S.ops : S.items)[sel.i]) sel = null; if (!L.walls.some(w => w.id == wall)) wall = 0; if (E) { E.hide = E.hideItem = null; E.set(S); if (S.roof == 'sedum' && refresh.r != 'sedum') { E.cam.h = Math.max(E.cam.h, C.eyeFor(S)); E.touch(); } refresh.r = S.roof; } if (!E || !$('still').hidden) still(); panel(keep); store(); }
 function edit(fn, note) { const was = total(), old = JSON.stringify(S); const r = fn(); if (r === false) return false; if (JSON.stringify(S) == old) return false; past.push(old); if (past.length > 80) past.shift(); next = []; refresh(); const d = total() - was; bump(d); if (note) say(note + (d ? ` ${d > 0 ? 'Adds' : 'Saves'} ${euro(Math.abs(d))}.` : '')); return true; }
 const travel = (a, b) => { if (!a.length) return; b.push(JSON.stringify(S)); S = JSON.parse(a.pop()); sel = place = ghost = null; refresh(); bump(0); };
 const undo = () => travel(past, next), redo = () => travel(next, past);
@@ -215,5 +215,5 @@ $('br-x').onclick = () => { setLogo(''); rebrand(); $('br-x').hidden = true; $('
 $('br-k').onclick = async () => { $('br-m').textContent = await copy(link()) ? 'Demo link copied. It opens this design with this name and colour.' : 'Copying is blocked in this browser.'; };
 
 addEventListener('hashchange', () => { const h = C.readHash(location.hash); if (!h) return; load('link'); past = []; next = []; sel = place = null; rebrand(); refresh(false); });
-began = true; rebrand(); refresh(false); if (E) { if (S.b != 'home') E.cam.h = 2.4; fit(); } addEventListener('pageshow', e => { if (e.persisted) { load('back'); past = []; next = []; sel = place = null; rebrand(); refresh(false); } });
+began = true; rebrand(); refresh(false); if (E) { E.cam.h = C.eyeFor(S); fit(); } addEventListener('pageshow', e => { if (e.persisted) { load('back'); past = []; next = []; sel = place = null; rebrand(); refresh(false); } });
 window.RS = { flat, get S() { return S; }, get E() { return E; }, total, link, edit: f => edit(f), C, set: s => { S = s; refresh(); }, msgT };
