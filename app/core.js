@@ -249,3 +249,5 @@ export const onCol = h => contrast(h, '#ffffff') >= 4.5 || contrast(h, '#ffffff'
 /* the brand colour, darkened only as far as needed to be readable as text on white */
 export function inkCol(h) { let n = parseInt(h.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], o = h; for (let i = 0; i < 40 && contrast(o, '#ffffff') < 4.6; i++) { c = c.map(v => v * .93); o = '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); } return o; }
 export { m1, r2, clamp };
+/* how high to stand for the outside view: low for a pitched roof, high enough to see a planted one */
+export const eyeFor = S => S.roof == 'sedum' ? (S.b == 'sauna' ? 5.2 : 6.9) : S.b == 'room' || S.b == 'corner' ? 3 : 2.5;

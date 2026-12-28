@@ -37,6 +37,7 @@ Every photo, model, texture, surrounding, font and clip on this website. Commerc
 | `assets/tex/gravel, sedum` | Gravel and living roof | Room Studio | Made for Room Studio | Own work | modelled and rendered in Blender |
 | `assets/garden/*` | Garden, day and evening | Room Studio | Made for Room Studio | Own work | modelled and rendered in Blender |
 | `assets/img/* except bm-1 and bm-2` | Pictures of buildings, furniture and finishes | Room Studio | Made for Room Studio | Own work | rendered by the Room Studio designer |
+| `assets/stills/*` | Pictures of each building in each finish | Room Studio | Made for Room Studio | Own work | rendered by the Room Studio designer |
 | `assets/clips/*` | Silent clips | Room Studio | Made for Room Studio | Own work | filmed from the Room Studio designer |
 | `assets/img/icon.svg` | Room Studio mark | Room Studio | Made for Room Studio | Own work | drawn for this website |
 | `assets/img/bm-1.webp, bm-2.webp` | Screenshots of the Blue Mountain Garden Rooms designers | Room Studio, for Blue Mountain Garden Rooms | Shown with the company’s permission | Permission | screenshots, no changes |

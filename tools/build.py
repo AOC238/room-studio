@@ -15,7 +15,7 @@ h=hashlib.md5()
 for d in('app','lib'):
     for f in sorted(os.listdir(f'{R}/{d}')): h.update(open(f'{R}/{d}/{f}','rb').read())
 v=h.hexdigest()[:8];ic=open(T+'/icons.svg').read().strip()
-V={**{k:str(x) for k,x in S.items()},'v':v,'icons':ic,'year':str(datetime.date.today().year),'close':'<button class="b sq" data-close aria-label="Close">{{i:x}}</button>'}
+V={**{k:str(x) for k,x in S.items()},'v':v,'icons':ic,'feeline':f'<p class="ld fee">{S["fees"]}</p>' if S.get('fees') else '','howsent':'The form sends your details to us by email through a Google service.' if S.get('demoEndpoint') else f'The form writes an email for you to send from your own email app to {S["demoEmail"]}.','year':str(datetime.date.today().year),'close':'<button class="b sq" data-close aria-label="Close">{{i:x}}</button>'}
 def page(src,out):
     if not os.path.exists(f'{T}/{src}'): return
     s=open(f'{T}/{src}').read()

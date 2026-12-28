@@ -2,7 +2,7 @@
 Nothing real is sent: WhatsApp and mail links are caught."""
 import sys,json
 from playwright.sync_api import sync_playwright
-U='http://localhost:8202/design/';A=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];bad=0;n=0
+U='http://localhost:8202/room-studio/design/';A=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];bad=0;n=0
 def ok(c,t):
     global bad,n;n+=1
     if not c: bad+=1
@@ -41,7 +41,7 @@ with sync_playwright() as p:
             for v in('cut','plan','in','out'): g.click(f'[data-view={v}]');W(150)
         g.fill('#r-w','12');W(200);g.dispatch_event('#r-w','change');W(400);ok(g.evaluate('RS.S.w')==12 and T()>60000,'wider home costs more')
         # enquiry matches the design, and closing it loses nothing
-        s0=g.evaluate('JSON.stringify(RS.S)');g.click('#enq2' if mob else '#enq');g.wait_for_selector('#d-enq[open]');t=g.inner_text('#en-m');ok('nothing has been sent' in t and '12.0 × 4.6 m' in t and g.evaluate('RS.C.euro(RS.total())') in t,'enquiry shows this design and total');a=g.get_attribute('#en-m figure img','src');ok(g.locator('#en-m img').count()==3,'two views and a plan');g.screenshot(path=f'/tmp/new/enq-{name}.png');g.click('#d-enq [data-close]');ok(g.evaluate('JSON.stringify(RS.S)')==s0,'nothing lost after closing')
+        s0=g.evaluate('JSON.stringify(RS.S)');g.click('#enq2' if mob else '#enq');g.wait_for_selector('#d-enq[open]');t=g.inner_text('#en-m');ok('Nothing has been sent' in t and '12.0 × 4.6 m' in t and g.evaluate('RS.C.euro(RS.total())') in t,'enquiry shows this design and total');a=g.get_attribute('#en-m figure img','src');ok(g.locator('#en-m img').count()==4,'outside, roof off, plan and inside');g.screenshot(path=f'/tmp/new/enq-{name}.png');g.click('#d-enq [data-close]');ok(g.evaluate('JSON.stringify(RS.S)')==s0,'nothing lost after closing')
         g.click('#t-outside');W(200);g.click('#clad-cedar');W(400);g.click('#enq2' if mob else '#enq');g.wait_for_selector('#d-enq[open]');ok('Red cedar' in g.inner_text('#en-m') and g.get_attribute('#en-m figure img','src')!=a,'enquiry changes with the design');g.click('#d-enq [data-close]')
         # share
         g.click('#share');g.wait_for_selector('#d-share[open]',timeout=90000);W(300);g.locator('#sh-i').screenshot(path=f'/tmp/new/sheet-{name}.png');g.click('#sh-c');W(300);ok(g.evaluate('navigator.clipboard.readText()')==g.evaluate('RS.link()'),'copy link');ok(g.evaluate('RS.link()') in g.evaluate('RS.msgT()'),'WhatsApp text holds the same link');g.click('#d-share [data-close]')
