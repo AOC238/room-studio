@@ -15,7 +15,7 @@ h=hashlib.md5()
 for d in('app','lib'):
     for f in sorted(os.listdir(f'{R}/{d}')): h.update(open(f'{R}/{d}/{f}','rb').read())
 v=h.hexdigest()[:8];ic=open(T+'/icons.svg').read().strip()
-V={**{k:str(x) for k,x in S.items()},'v':v,'icons':ic,'feeline':f'<p class="ld fee">{S["fees"]}</p>' if S.get('fees') else '','howsent':'The form sends your details to us by email through a Google service.' if S.get('demoEndpoint') else f'The form writes an email for you to send from your own email app to {S["demoEmail"]}.','year':str(datetime.date.today().year),'close':'<button class="b sq" data-close aria-label="Close">{{i:x}}</button>'}
+V={**{k:str(x) for k,x in S.items()},'v':v,'icons':ic,'feeline':f'<p class="ld fee">{S["fees"]}</p>' if S.get('fees') else '','year':str(datetime.date.today().year),'close':'<button class="b sq" data-close aria-label="Close">{{i:x}}</button>'}
 def page(src,out):
     if not os.path.exists(f'{T}/{src}'): return
     s=open(f'{T}/{src}').read()
@@ -23,5 +23,6 @@ def page(src,out):
         s=re.sub(r'\{\{inc:([\w./-]+)\}\}',lambda m:open(f'{T}/{m[1]}').read(),s);s=re.sub(r'\{\{(\w+)\}\}',lambda m:V[m[1]],s);s=re.sub(r'\{\{i:(\w+)\}\}',r'<svg class="i" aria-hidden="true"><use href="#i-\1"/></svg>',s)
     assert '{{' not in s,(src,s[s.index('{{'):][:60]);os.makedirs(os.path.dirname(f'{R}/{out}') or R,exist_ok=True);open(f'{R}/{out}','w').write(s);print(out,len(s))
 if os.path.exists(R+'/assets/img/s-plan.webp'): subprocess.run(['node',T+'/mail.mjs'],check=True)
-page('home.html','index.html');page('design.html','design/index.html');page('credits.html','credits/index.html');page('privacy.html','privacy/index.html');page('404.html','404.html')
-u=S['url'];day=datetime.date.today().isoformat();open(R+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}{p}</loc><lastmod>{day}</lastmod></url>\n' for p in('','design/','privacy/','credits/'))+'</urlset>\n');open(R+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {u}sitemap.xml\n')
+page('home.html','index.html');page('design.html','design/index.html');page('404.html','404.html')
+u=S['url'];day=datetime.date.today().isoformat();open(R+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}{p}</loc><lastmod>{day}</lastmod></url>\n' for p in('','design/'))+'</urlset>\n');open(R+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {u}sitemap.xml\n')
+if not S.get('demoEndpoint'): print('NOTE: demoEndpoint in site.json is empty, so demo requests cannot be sent yet. Do not put this version live.')
