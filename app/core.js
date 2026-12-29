@@ -1,4 +1,4 @@
-/* Room Studio core: the buildings, the parts, the placement rules, the example prices and the link format.
+/* Virtual Showroom core: the buildings, the parts, the placement rules, the example prices and the link format.
    Nothing here touches the page, so the same file is used by the tests. Sizes are in metres. x runs left to right, z from back to front. */
 export const TH = .175, CE = 2.4, FL = .3, GAP = .12;
 const m1 = n => (+n).toFixed(1), r2 = n => Math.round(n * 100) / 100, clamp = (v, a, b) => Math.min(b, Math.max(a, v));

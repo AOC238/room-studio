@@ -1,4 +1,4 @@
-# Room Studio
+# Virtual Showroom
 
 A 3D building designer for builders' websites, and the website that sells it.
 
@@ -10,4 +10,4 @@ A 3D building designer for builders' websites, and the website that sells it.
 
 All prices, customers and buildings in the designer are examples.
 
-Copyright Room Studio. All rights reserved, except for the third-party items listed in `LICENSES.md`.
+Copyright Virtual Showroom. All rights reserved, except for the third-party items listed in `LICENSES.md`.

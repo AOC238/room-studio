@@ -1,4 +1,4 @@
-/* Room Studio engine: draws a design in 3D. Every board, slate and step is real geometry, so grain and joints follow the building. */
+/* Virtual Showroom engine: draws a design in 3D. Every board, slate and step is real geometry, so grain and joints follow the building. */
 import * as T3 from '../lib/three.js';
 import * as C from './core.js';
 const { TH, CE, FL, OPEN, STEPS, ITEM, TYPES } = C, PI = Math.PI, RAD = PI / 180, ROOT = new URL('../', import.meta.url).href;

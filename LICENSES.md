@@ -33,14 +33,14 @@ Every photo, model, texture, surrounding, font and clip on this website. Commerc
 | `assets/tex/plaster_n.webp` | Wall plaster white | Rob Tuytel | https://polyhaven.com/a/white_plaster_02 | CC0 1.0 | 512 px maps taken out of the packed model |
 | `assets/tex/linen.webp` | Fabric linen | colormass, Rico Cilliers | https://polyhaven.com/a/rough_linen | CC0 1.0 | 512 px maps taken out of the packed model |
 | `assets/tex/boucle.webp` | Fabric boucle | colormass, Rico Cilliers | https://polyhaven.com/a/wool_boucle | CC0 1.0 | 512 px maps taken out of the packed model |
-| `assets/tex/cedar, larch, black, weathered, oak` | Timber | Room Studio | Made for Room Studio | Own work | drawn by a program (no photograph) |
-| `assets/tex/gravel, sedum` | Gravel and living roof | Room Studio | Made for Room Studio | Own work | modelled and rendered in Blender |
-| `assets/garden/*` | Garden, day and evening | Room Studio | Made for Room Studio | Own work | modelled and rendered in Blender |
-| `assets/img/* except bm-1 and bm-2` | Pictures of buildings, furniture and finishes | Room Studio | Made for Room Studio | Own work | rendered by the Room Studio designer |
-| `assets/stills/*` | Pictures of each building in each finish | Room Studio | Made for Room Studio | Own work | rendered by the Room Studio designer |
-| `assets/clips/*` | Silent clips | Room Studio | Made for Room Studio | Own work | filmed from the Room Studio designer |
-| `assets/img/icon.svg` | Room Studio mark | Room Studio | Made for Room Studio | Own work | drawn for this website |
-| `assets/img/bm-1.webp, bm-2.webp` | Screenshots of the Blue Mountain Garden Rooms designers | Room Studio, for Blue Mountain Garden Rooms | Shown with the company’s permission | Permission | screenshots, no changes |
+| `assets/tex/cedar, larch, black, weathered, oak` | Timber | Virtual Showroom | Made for Virtual Showroom | Own work | drawn by a program (no photograph) |
+| `assets/tex/gravel, sedum` | Gravel and living roof | Virtual Showroom | Made for Virtual Showroom | Own work | modelled and rendered in Blender |
+| `assets/garden/*` | Garden, day and evening | Virtual Showroom | Made for Virtual Showroom | Own work | modelled and rendered in Blender |
+| `assets/img/* except bm-1 and bm-2` | Pictures of buildings, furniture and finishes | Virtual Showroom | Made for Virtual Showroom | Own work | rendered by the Virtual Showroom designer |
+| `assets/stills/*` | Pictures of each building in each finish | Virtual Showroom | Made for Virtual Showroom | Own work | rendered by the Virtual Showroom designer |
+| `assets/clips/*` | Silent clips | Virtual Showroom | Made for Virtual Showroom | Own work | filmed from the Virtual Showroom designer |
+| `assets/img/icon.svg` | Virtual Showroom mark | Virtual Showroom | Made for Virtual Showroom | Own work | drawn for this website |
+| `assets/img/bm-1.webp, bm-2.webp` | Screenshots of the Blue Mountain Garden Rooms designers | Virtual Showroom, for Blue Mountain Garden Rooms | Shown with the company’s permission | Permission | screenshots, no changes |
 | `assets/fonts/instrument-sans.woff2` | Instrument Sans | The Instrument Sans Project Authors | https://github.com/Instrument/instrument-sans | SIL Open Font License 1.1 | Latin subset |
 | `lib/three.js` | three.js, with meshoptimizer decoder | three.js authors; Arseny Kapoulkine | https://github.com/mrdoob/three.js | MIT | only the parts used, bundled |
 
