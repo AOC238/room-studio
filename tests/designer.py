@@ -35,6 +35,15 @@ with sync_playwright() as p:
         if not mob:
             bx=g.locator('#add-arm').bounding_box();pt=g.evaluate('''()=>{const E=RS.E,p=E.project(1.6,.3,3.1),r=document.getElementById('gl').getBoundingClientRect();return [p[0]+r.x,p[1]+r.y]}''');k0=g.evaluate('RS.S.items.length');g.mouse.move(bx['x']+30,bx['y']+30);g.mouse.down();g.mouse.move(bx['x']-40,bx['y']+20,steps=4);g.mouse.move(*pt,steps=8);W(200);g.screenshot(path='/tmp/new/drag.png');g.mouse.up();W(500);ok(g.evaluate('RS.S.items.length')==k0+1,'drag a card from the panel into the room')
             g.click('#t-open');W(600);g.click('#w-1');W(600);bx=g.locator('#add-wins').bounding_box();pt=g.evaluate('''()=>{const E=RS.E,L=E.layout(),o=RS.C.autoOpen(RS.S,L,'wins',1),p=E.project(o.u,2,0),r=document.getElementById('gl').getBoundingClientRect();return [p[0]+r.x,p[1]+r.y]}''');k0=g.evaluate('RS.S.ops.length');g.mouse.move(bx['x']+30,bx['y']+30);g.mouse.down();g.mouse.move(bx['x']-60,bx['y']+20,steps=4);g.mouse.move(*pt,steps=8);g.mouse.up();W(500);ok(g.evaluate('RS.S.ops.length')==k0+1,'drag a window from the panel onto a wall')
+        # words never spill out of their buttons, and the chosen one is always in sight
+        SP=lambda:g.evaluate("[...document.querySelectorAll('button,.wm')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&!b.closest('dialog')&&(b.scrollWidth>b.clientWidth+1||b.matches('.gp *')&&b.scrollHeight>b.clientHeight+1)}).map(b=>b.textContent.slice(0,20))")
+        for W2 in((360,390,430) if mob else(900,1440)):
+            g.set_viewport_size({'width':W2,'height':h});W(200);bad2=[]
+            for t in('building','outside','open','items','inside'): g.click('#t-'+t);W(150);bad2+=SP()
+            for r in g.evaluate("[...document.querySelectorAll('[data-room]')].map(b=>b.dataset.room)"):
+                g.evaluate(f"document.querySelector('[data-room={r}]').click()");W(80);bad2+=SP();bad2+=g.evaluate("(()=>{const r=document.getElementById('rooms').getBoundingClientRect(),a=document.querySelector('#rooms [aria-pressed=true]').getBoundingClientRect();return a.left>=r.left-1&&a.right<=r.right+1?[]:['hidden '+a.left]})()")
+            ok(not bad2,f'{W2}px button words fit {bad2[:4]}');g.screenshot(path=f'/tmp/new/rooms{W2}.png')
+        g.set_viewport_size({'width':w,'height':h});W(200)
         # every building and view
         for k in('corner','room','sauna','garage','pod','home'):
             g.click('#t-building');W(200);g.click('#b-'+k);W(600);ok(T()==g.evaluate(f"RS.C.PRICES['base:{k}']"),k+' at its base price')
