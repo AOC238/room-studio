@@ -25,12 +25,12 @@ let sayT; function say(t, act, fn) { const m = $('msg'); m.textContent = t; if (
 
 /* ---------- 3D ---------- */
 const gl = $('gl'), ov = $('ov'), g = ov.getContext('2d'), stage = $('stage'); let E = null, began = false;
-if (can3D) try { E = makeEngine(gl, { onLost: () => { flat('3D has stopped. Refresh the page to bring it back.'); say('The 3D view has stopped. Your design is safe.'); }, onProgress: f => { $('bar').style.width = f * 100 + '%'; }, onLoad: () => { $('load').hidden = true; if (!$('still').hidden) { $('still').hidden = $('stnote').hidden = true; if (view == 'out' && !past.length && !sel && !place) hint(MINI ? 'Drag a window or door to move it' : 'Tap a window or door to change it', MINI); } } }); } catch (e) { console.error(e); }
+if (can3D) try { E = makeEngine(gl, { onLost: () => { flat('3D has stopped. Refresh the page to bring it back.'); say('The 3D view has stopped. Your design is safe.'); }, onProgress: f => { $('bar').style.width = f * 100 + '%'; }, onLoad: () => { $('load').hidden = true; if (!$('still').hidden) { $('still').hidden = $('stnote').hidden = true; if (view == 'out' && !past.length && !sel && !place) hint(MINI ? 'Drag a window or door to move it' : 'Tap a window or door to change it'); } } }); } catch (e) { console.error(e); }
 /* without 3D: finished pictures and a drawn plan stand in, and everything else carries on */
 function flat(why) { E = null; stage.classList.add('no3d'); $('load').hidden = true; gl.hidden = ov.hidden = $('bg').hidden = true; $('still').hidden = false; $('no3d').textContent = why; $('no3d').hidden = false; for (const b of $('views').children) b.hidden = !['out', 'plan'].includes(b.dataset.view); if (view != 'plan') view = 'out'; if (began) { place = null; still(); panel(true); } }
 if (MINI) $('views').querySelector('[data-view=photo]').hidden = true;
 if (!E) flat('No 3D in this browser, so here is a picture. Everything else works.');
-function still() { const f = F.files(S, STILLS), i = $('still'), ok = F.match(S).out; if (i.getAttribute('src') != f.big) { i.src = f.big; i.alt = F.words(S); } const plan = !E && view == 'plan'; $('flat').hidden = !plan; if (plan) { const k = Math.min(2, devicePixelRatio || 1), c = $('flat'); c.width = stage.clientWidth * k; c.height = (stage.clientHeight - 60) * k; drawPlan(S, 0, c); } $('stnote').hidden = ok || plan || i.hidden; }
+function still() { const f = F.files(S, STILLS), i = $('still'), ok = F.match(S).out; if (i.getAttribute('src') != f.big) { i.src = f.big; i.alt = F.words(S); } const plan = !E && view == 'plan'; $('flat').hidden = !plan; if (plan) { const k = Math.min(2, devicePixelRatio || 1), c = $('flat'); c.width = stage.clientWidth * k; c.height = (stage.clientHeight - (innerWidth < 900 ? 12 : 60)) * k; drawPlan(S, 0, c); } $('stnote').hidden = ok || plan || i.hidden; }
 function fit() { if (!E) { if (view == 'plan') still(); return; } const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; let W = w, H = h; if (view == 'photo' && E.photo) { const a = E.photo.width / E.photo.height, k = w / h / a, fill = k < 1.16 && k > .86; W = fill ? Math.max(w, h * a) : Math.min(w, h * a); H = W / a; } const p = $('pic').style; p.width = W + 'px'; p.height = H + 'px'; p.left = (w - W) / 2 + 'px'; p.top = (h - H) / 2 + 'px'; E.size(W, H); const k = Math.min(2, devicePixelRatio || 1); ov.width = W * k; ov.height = H * k; E.touch(); }
 new ResizeObserver(fit).observe(stage);
 
@@ -138,7 +138,7 @@ function overlay() {
  const drawItem = (o, ok) => { const I = ITEM[o.k], r = C.itemRect(o), y = I.out ? .02 : C.FL + .02; poly([[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]].map(([x, z]) => E.project(x, y, z)), ok ? '#4db8ff40' : '#ff5a4a55', ok ? ink : '#ff5a4a', 2.5); };
  if (sel && !(ghost && !ghost.ok)) { const o = list(sel.t)[sel.i]; if (o) sel.t == 'op' ? drawOp(o, true, true) : drawItem(o, true); } if (ghost) ghost.t == 'op' ? drawOp(ghost.o, ghost.ok, false) : drawItem(ghost.o, ghost.ok);
 }
-if (E) { E.onDraw = overlay; E.pad = 58; }
+if (E) { E.onDraw = overlay; E.pad = innerWidth < 900 ? 0 : 58; }
 
 /* ---------- dragging a card out of the panel ---------- */
 let dg = null; const O = $('opts');
