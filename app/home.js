@@ -18,7 +18,7 @@ const keep = () => { K.keep({ kind, designs, name: brand.name, col: brand.col, l
 const inner = () => { try { return frame.contentWindow.RS || null; } catch (e) { return null; } };
 const poster = () => { const f = F.files(S(), ST), i = $('poster'); if (i.getAttribute('src') != f.big) { i.srcset = f.small == f.big ? '' : `${f.small} 720w, ${f.big} 1200w`; i.src = f.big; i.alt = F.words(S()); } };
 const begin = () => { if (!frame.src) frame.src = frame.dataset.src; };
-addEventListener('message', e => { if (e.source !== frame.contentWindow || !e.data) return; if (e.data.rs == 'up') $('frame').classList.add('on'); if (e.data.rs == 'design') { load('back'); links(); carry(); mail(); } if (e.data.rs == 'enquiry') $('system').scrollIntoView(); });
+addEventListener('message', e => { if (e.source !== frame.contentWindow || !e.data) return; if (e.data.rs == 'up') $('frame').classList.add('on'); if (e.data.rs == 'design') { load('back'); carry(); mail(); } });
 
 /* ---------- the example enquiry and the branded example, always from the same design ---------- */
 let pic, due; const exact = () => F.pictures(S(), ST, true);
@@ -35,9 +35,8 @@ $('mail-o').onclick = () => { full(); $('d-mail').showModal(); $('d-mail').scrol
 
 /* ---------- name, logo and colour ---------- */
 const hash = s => C.makeHash({ name: brand.name, col: brand.col, S: s });
-function links() { for (const a of all('[data-try]')) a.href = 'design/' + hash(designs[a.dataset.try] || C.base(a.dataset.try)); }
 const COLS = ['#2a6f97', '#1f6f54', '#8a3324', '#3d3a5c', '#b85c1e', '#22272b'], CN = ['Blue', 'Green', 'Brick red', 'Purple', 'Orange', 'Charcoal']; $('cols').insertAdjacentHTML('afterbegin', COLS.map((c, i) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="${CN[i]}" aria-pressed="false"></button>`).join(''));
-function rebrand() { paint(); if (!brand.name && !brand.logo) for (const m of all('.mock [data-brand]')) m.textContent = 'Your business'; $('mk-u').textContent = (brand.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 24) || 'yourbusiness') + '.ie'; links(); for (const b of all('[data-c]')) b.setAttribute('aria-pressed', b.dataset.c == (brand.col || DEFCOL)); $('mk-c').value = brand.col || DEFCOL; if (pic) paintAll(); company(); }
+function rebrand() { paint(); if (!brand.name && !brand.logo) for (const m of all('.mock [data-brand]')) m.textContent = 'Your business'; $('mk-u').textContent = (brand.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 24) || 'yourbusiness') + '.ie'; for (const b of all('[data-c]')) b.setAttribute('aria-pressed', b.dataset.c == (brand.col || DEFCOL)); $('mk-c').value = brand.col || DEFCOL; if (pic) paintAll(); company(); }
 const mine = () => { rebrand(); keep(); try { inner()?.again(); } catch (e) {} };
 $('mk-n').oninput = () => { brand.name = C.cleanName($('mk-n').value); mine(); }; $('cols').onclick = e => { const c = e.target.dataset?.c; if (c) { brand.col = c; mine(); } }; $('mk-c').oninput = () => { brand.col = C.cleanCol($('mk-c').value); mine(); };
 $('mk-l').onchange = async e => { try { setLogo(await readLogo(e.target.files[0])); mine(); $('mk-m').textContent = 'Your logo is on the designer.'; } catch (x) { $('mk-m').textContent = 'That picture could not be used. Try a PNG or JPEG under 6 MB.'; } };
